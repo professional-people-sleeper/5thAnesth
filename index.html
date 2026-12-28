@@ -14,16 +14,23 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Anesth 5th">
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
       --primary: #0d6efd;
       --primary-dark: #0b5ed7;
       --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
       --bg: #f4f7fb;
       --surface: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: rgba(15, 23, 42, 0.08);
+      --bottom-nav-h: 62px;
+      --top-nav-h: 56px;
     }
 
     * {
@@ -40,18 +47,30 @@
       overflow: hidden;
       overscroll-behavior: none;
       background-color: var(--bg);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      font-family: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
     }
 
-    /* พื้นที่แสดงผล Web App รองรับรอยบาก (Notch) และแถบด้านล่างของ iOS/Android */
+    /* ===================================================================== */
+    /* โครงสร้างหลัก: มือถือ (Bottom Bar) -> แท็บเล็ต/พีซี (Top Bar)         */
+    /* ===================================================================== */
     .app-shell {
       position: fixed;
       inset: 0;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
       padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
+    }
+
+    .frame-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
       background-color: var(--bg);
+      order: 1;
     }
 
     #appFrame {
@@ -62,11 +81,172 @@
       background-color: var(--bg);
     }
 
-    /* หน้าจอโหลดระหว่างรอ Google Apps Script เริ่มทำงาน */
+    /* แถบนำทาง: มือถืออยู่ด้านล่าง */
+    .app-nav {
+      order: 2;
+      flex-shrink: 0;
+      width: 100%;
+      height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 8000;
+    }
+
+    .nav-brand {
+      display: none;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      object-fit: cover;
+      box-shadow: 0 2px 8px rgba(13, 110, 253, 0.18);
+    }
+
+    .nav-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      max-width: 520px;
+      padding: 6px 10px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.2;
+      min-height: 48px;
+      padding: 5px 6px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+    }
+
+    .nav-btn svg {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.96);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+      font-weight: 700;
+    }
+
+    .nav-btn.active svg {
+      transform: translateY(-1px);
+    }
+
+    /* แท็บเล็ตและพีซี (>= 768px): ย้ายแถบนำทางขึ้นด้านบน */
+    @media (min-width: 768px) {
+      .app-nav {
+        order: 0;
+        height: var(--top-nav-h);
+        padding: 0 20px;
+        border-top: none;
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .nav-brand {
+        display: inline-flex;
+      }
+
+      .nav-list {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: auto;
+        max-width: none;
+        padding: 0;
+        gap: 8px;
+      }
+
+      .nav-btn {
+        flex-direction: row;
+        min-height: 38px;
+        padding: 0 15px;
+        font-size: 13.5px;
+        gap: 7px;
+        border-radius: 999px;
+      }
+
+      .nav-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .nav-btn:hover:not(.active) {
+        background: #f1f5f9;
+        color: var(--text);
+      }
+
+      .nav-btn.active svg {
+        transform: none;
+      }
+
+      .nav-spacer {
+        width: 100px;
+        flex-shrink: 0;
+        display: block;
+      }
+    }
+
+    .nav-spacer {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .nav-spacer {
+        display: block;
+      }
+    }
+
+    /* ===================================================================== */
+    /* หน้าจอโหลด (แสดงภายใน frame-wrap เพื่อไม่บังแถบเมนูสลับหน้า)           */
+    /* ===================================================================== */
     #splashScreen {
-      position: fixed;
+      position: absolute;
       inset: 0;
-      z-index: 9000;
+      z-index: 5000;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -74,7 +254,7 @@
       gap: 14px;
       padding: 24px;
       background: linear-gradient(160deg, #f8fbff 0%, #eaf2ff 100%);
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
     }
 
     #splashScreen.hidden {
@@ -129,6 +309,7 @@
       border: none;
       padding: 9px 18px;
       border-radius: 10px;
+      font-family: inherit;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -157,18 +338,24 @@
       white-space: nowrap;
     }
 
+    @media (min-width: 768px) {
+      #offlineBanner {
+        top: calc(var(--top-nav-h) + 10px);
+      }
+    }
+
     /* ===================================================================== */
-    /* การ์ดแนะนำการติดตั้ง PWA ดีไซน์ใหม่ (App-Store Style Floating Card)   */
+    /* การ์ดแนะนำการติดตั้ง PWA (วางเหนือ Bottom Bar บนมือถือไม่ให้บังปุ่ม)   */
     /* ===================================================================== */
     #installBanner {
       display: none;
       position: fixed;
-      bottom: calc(14px + env(safe-area-inset-bottom));
+      bottom: calc(var(--bottom-nav-h) + 12px + env(safe-area-inset-bottom));
       left: 12px;
       right: 12px;
       max-width: 440px;
       margin: 0 auto;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       color: var(--text);
@@ -180,6 +367,12 @@
         0 4px 12px rgba(13, 110, 253, 0.10);
       border: 1px solid rgba(13, 110, 253, 0.14);
       animation: slideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 768px) {
+      #installBanner {
+        bottom: 18px;
+      }
     }
 
     @keyframes slideUp {
@@ -262,7 +455,6 @@
 
     .btn-install:active {
       transform: scale(0.96);
-      box-shadow: 0 2px 6px rgba(13, 110, 253, 0.22);
     }
 
     .btn-close {
@@ -286,7 +478,6 @@
       color: #334155;
     }
 
-    /* แถบวิธีติดตั้งทีละขั้น (แสดงเฉพาะ iOS Safari / LINE In-App Browser) */
     .install-guide {
       display: none;
       margin-top: 10px;
@@ -334,25 +525,68 @@
     ไม่มีการเชื่อมต่ออินเทอร์เน็ต กรุณาตรวจสอบสัญญาณ
   </div>
 
-  <!-- หน้าจอโหลดระหว่างรอระบบเชื่อมต่อ -->
-  <div id="splashScreen" aria-label="กำลังโหลดแอปพลิเคชัน">
-    <img src="icon-192.png" alt="Anesth 5th" class="splash-icon" id="splashIcon" onerror="this.style.display='none'">
-    <h1 class="splash-title" id="splashTitle">Anesth 5th</h1>
-    <p class="splash-sub" id="splashStatus">กำลังเชื่อมต่อระบบ...</p>
-    <div class="spinner" id="splashSpinner"></div>
-    <button id="retryBtn" type="button">ลองโหลดใหม่</button>
-  </div>
-
   <div class="app-shell">
-    <iframe
-      id="appFrame"
-      title="Anesth 5th Web App"
-      allow="geolocation *; camera *; clipboard-read; clipboard-write; fullscreen"
-      referrerpolicy="no-referrer-when-downgrade"
-    ></iframe>
+    <!-- แถบนำทางสลับ 3 หน้า (มือถือ: ด้านล่าง / แท็บเล็ตและพีซี: ด้านบน) -->
+    <nav class="app-nav" aria-label="เมนูหลัก">
+      <div class="nav-brand">
+        <img src="icon-192.png" alt="Anesth 5th" onerror="this.style.display='none'">
+        <span>Anesth 5th</span>
+      </div>
+
+      <div class="nav-list">
+        <button type="button" class="nav-btn" data-route="eval" aria-label="ส่งแบบประเมิน">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="M9 14l2 2 4-4"/>
+          </svg>
+          <span>ส่งประเมิน</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-route="dashboard" aria-label="แดชบอร์ด">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+          </svg>
+          <span>แดชบอร์ด</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-route="schedule" aria-label="ตารางงานในและนอกเวลาราชการ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>ตารางงาน</span>
+        </button>
+      </div>
+
+      <div class="nav-spacer" aria-hidden="true"></div>
+    </nav>
+
+    <!-- พื้นที่แสดงผล iframe พร้อมหน้าจอโหลดภายใน -->
+    <div class="frame-wrap">
+      <div id="splashScreen" aria-label="กำลังโหลดแอปพลิเคชัน">
+        <img src="icon-192.png" alt="Anesth 5th" class="splash-icon" onerror="this.style.display='none'">
+        <h1 class="splash-title" id="splashTitle">Anesth 5th</h1>
+        <p class="splash-sub" id="splashStatus">กำลังเชื่อมต่อระบบ...</p>
+        <div class="spinner" id="splashSpinner"></div>
+        <button id="retryBtn" type="button">ลองโหลดใหม่</button>
+      </div>
+
+      <iframe
+        id="appFrame"
+        title="Anesth 5th Web App"
+        allow="geolocation *; camera *; clipboard-read; clipboard-write; fullscreen"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
   </div>
 
-  <!-- การ์ดแนะนำการติดตั้ง PWA ดีไซน์ใหม่ -->
+  <!-- การ์ดแนะนำการติดตั้ง PWA -->
   <div id="installBanner" role="region" aria-label="คำแนะนำการติดตั้งแอป">
     <div class="install-row">
       <img src="icon-192.png" alt="Anesth 5th" class="install-app-icon" onerror="this.style.display='none'">
@@ -373,22 +607,23 @@
 
   <script>
     // =====================================================================
-    // เพิ่ม/แก้ไขลิงก์ Google Apps Script (/exec) ได้ใน APP_ROUTES ด้านล่างนี้จุดเดียว
-    // ตัวอย่างการใช้งาน:
-    //   หน้าหลัก Anesth 5th      -> https://professional-people-sleeper.github.io/5th/
-    //   หน้า Dashboard           -> https://professional-people-sleeper.github.io/5th/?page=dashboard
-    //   ตารางงานใน/นอกเวลาราชการ -> https://professional-people-sleeper.github.io/5th/?app=schedule
+    // ตั้งค่าทั้ง 3 หน้าได้ในจุดเดียว (ไม่ต้องแก้ HTML ใน Apps Script เลยค่ะ)
     // =====================================================================
     const APP_ROUTES = {
-      default: {
+      eval: {
         title: 'Anesth 5th',
         url: 'https://script.google.com/macros/s/AKfycbxC9KnALWEB1Rj3JRpD4TWdxZ6rQkFtbY9pQykvU_rrVJFHRG8kfs5FYdyRZXWTEhHY/exec',
-        showInstallBanner: true
+        query: ''
+      },
+      dashboard: {
+        title: 'แดชบอร์ด | Anesth 5th',
+        url: 'https://script.google.com/macros/s/AKfycbxC9KnALWEB1Rj3JRpD4TWdxZ6rQkFtbY9pQykvU_rrVJFHRG8kfs5FYdyRZXWTEhHY/exec?page=dashboard',
+        query: '?page=dashboard'
       },
       schedule: {
         title: 'ตารางงานใน/นอกเวลาราชการ',
         url: 'https://script.google.com/macros/s/AKfycbz_vINxxbZO7U0OJEOYS45OnAFmCG2CFGFqi4xZnr14PEQRh7Q3Z9TVS78bSvV82sZS/exec',
-        showInstallBanner: false
+        query: '?app=schedule'
       }
     };
 
@@ -398,53 +633,111 @@
         .catch((err) => console.warn('Service Worker registration failed:', err));
     }
 
-    // 2. จัดการหน้าจอโหลด (Splash Screen) และส่งต่อ query parameter ไปยัง iframe
+    // 2. จัดการสลับหน้าทั้ง 3 หน้า + หน้าจอโหลด
     const appFrame = document.getElementById('appFrame');
     const splashScreen = document.getElementById('splashScreen');
     const splashTitle = document.getElementById('splashTitle');
     const splashStatus = document.getElementById('splashStatus');
     const splashSpinner = document.getElementById('splashSpinner');
     const retryBtn = document.getElementById('retryBtn');
+    const navButtons = document.querySelectorAll('.nav-btn');
+
+    let currentRouteKey = null;
+    let currentTargetUrl = '';
     let frameLoaded = false;
+    let slowLoadTimer = null;
 
-    const currentParams = new URLSearchParams(window.location.search);
-    const requestedApp = (currentParams.get('app') || 'default').toLowerCase();
-    const activeRoute = APP_ROUTES[requestedApp] || APP_ROUTES.default;
+    function detectInitialRoute() {
+      const params = new URLSearchParams(window.location.search);
+      const appParam = (params.get('app') || '').toLowerCase();
+      const pageParam = (params.get('page') || '').toLowerCase();
+      if (appParam === 'schedule') return 'schedule';
+      if (pageParam === 'dashboard') return 'dashboard';
+      return 'eval';
+    }
 
-    document.title = activeRoute.title;
-    splashTitle.textContent = activeRoute.title;
-    appFrame.title = activeRoute.title;
+    function showSplash(titleText) {
+      frameLoaded = false;
+      splashTitle.textContent = titleText;
+      splashStatus.textContent = 'กำลังเชื่อมต่อระบบ...';
+      splashSpinner.style.display = 'block';
+      retryBtn.style.display = 'none';
+      splashScreen.classList.remove('hidden');
 
-    const targetUrl = new URL(activeRoute.url);
-    currentParams.forEach((value, key) => {
-      if (key !== 'app') {
-        targetUrl.searchParams.set(key, value);
-      }
-    });
-    const finalGasUrl = targetUrl.toString();
+      clearTimeout(slowLoadTimer);
+      slowLoadTimer = setTimeout(() => {
+        if (!frameLoaded) {
+          splashStatus.textContent = 'ใช้เวลาเชื่อมต่อนานกว่าปกติ...';
+          retryBtn.style.display = 'inline-block';
+        }
+      }, 12000);
+    }
 
     function hideSplash() {
       frameLoaded = true;
+      clearTimeout(slowLoadTimer);
       splashScreen.classList.add('hidden');
     }
 
-    appFrame.addEventListener('load', hideSplash);
-    appFrame.src = finalGasUrl;
+    function updateActiveNav(routeKey) {
+      navButtons.forEach((btn) => {
+        const isActive = btn.dataset.route === routeKey;
+        btn.classList.toggle('active', isActive);
+        if (isActive) {
+          btn.setAttribute('aria-current', 'page');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      });
+    }
 
-    // หากโหลดเกิน 12 วินาที (เช่น เน็ตช้า) ให้แสดงปุ่มลองโหลดใหม่
-    const slowLoadTimer = setTimeout(() => {
-      if (!frameLoaded) {
-        splashStatus.textContent = 'ใช้เวลาเชื่อมต่อนานกว่าปกติ...';
-        retryBtn.style.display = 'inline-block';
+    function navigateTo(routeKey, options = {}) {
+      const route = APP_ROUTES[routeKey] || APP_ROUTES.eval;
+      const finalKey = APP_ROUTES[routeKey] ? routeKey : 'eval';
+      if (!options.force && currentRouteKey === finalKey) return;
+
+      currentRouteKey = finalKey;
+      updateActiveNav(finalKey);
+
+      const targetUrl = new URL(route.url);
+      if (options.forwardParams) {
+        const incoming = new URLSearchParams(window.location.search);
+        incoming.forEach((value, key) => {
+          if (key !== 'app' && key !== 'page') {
+            targetUrl.searchParams.set(key, value);
+          }
+        });
       }
-    }, 12000);
+
+      currentTargetUrl = targetUrl.toString();
+      document.title = route.title;
+      appFrame.title = route.title;
+
+      if (options.updateUrl !== false) {
+        const nextBrowserUrl = window.location.pathname + route.query;
+        try {
+          window.history.replaceState({ route: finalKey }, '', nextBrowserUrl);
+        } catch (e) {}
+      }
+
+      showSplash(route.title);
+      appFrame.src = currentTargetUrl;
+    }
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.route));
+    });
+
+    appFrame.addEventListener('load', hideSplash);
 
     retryBtn.addEventListener('click', () => {
-      splashStatus.textContent = 'กำลังเชื่อมต่อใหม่...';
-      retryBtn.style.display = 'none';
-      splashSpinner.style.display = 'block';
-      appFrame.src = finalGasUrl;
+      const route = APP_ROUTES[currentRouteKey] || APP_ROUTES.eval;
+      showSplash(route.title);
+      appFrame.src = currentTargetUrl;
     });
+
+    // โหลดหน้าเริ่มต้นตาม URL ที่เปิดเข้ามา
+    navigateTo(detectInitialRoute(), { force: true, forwardParams: true, updateUrl: false });
 
     // 3. ตรวจจับสถานะอินเทอร์เน็ต (Offline / Online)
     const offlineBanner = document.getElementById('offlineBanner');
@@ -455,7 +748,7 @@
     window.addEventListener('offline', updateOnlineStatus);
     updateOnlineStatus();
 
-    // 4. จัดการการ์ดแนะนำการติดตั้ง PWA (แสดงเฉพาะแอปหลัก Anesth 5th และจำการปิดเฉพาะรอบการเปิดนี้)
+    // 4. จัดการการ์ดแนะนำการติดตั้ง PWA
     const installBanner = document.getElementById('installBanner');
     const installBtn = document.getElementById('installBtn');
     const closeBtn = document.getElementById('closeBtn');
@@ -487,11 +780,11 @@
       || window.matchMedia('(display-mode: standalone)').matches;
 
     function showBanner() {
-      if (!activeRoute.showInstallBanner || isStandalone || isDismissedThisSession()) return;
+      if (isStandalone || isDismissedThisSession()) return;
       installBanner.style.display = 'block';
     }
 
-    if (activeRoute.showInstallBanner && !isStandalone && !isDismissedThisSession()) {
+    if (!isStandalone && !isDismissedThisSession()) {
       if (isInAppBrowser) {
         installBadge.textContent = 'แนะนำ';
         installSub.textContent = 'เปิดผ่าน Safari หรือ Chrome เพื่อใช้งานได้ลื่นและติดตั้งเป็นแอปค่ะ';
@@ -517,11 +810,11 @@
       }
     }
 
-    // Android / Chrome Desktop (ปุ่มติดตั้งอัตโนมัติ)
+    // Android / Chrome Desktop
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      if (activeRoute.showInstallBanner && !isStandalone && !isDismissedThisSession()) {
+      if (!isStandalone && !isDismissedThisSession()) {
         installBadge.textContent = 'APP';
         installSub.textContent = 'เพิ่มลงหน้าจอโฮม เพื่อเปิดเต็มจอและเข้าใช้งานได้เร็วขึ้นค่ะ';
         installGuide.classList.remove('visible');
