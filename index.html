@@ -252,13 +252,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- เปลี่ยนลิงก์ Google Apps Script (/exec) ตรงบรรทัด src="..." ด้านล่างจุดเดียว -->
+  <!-- เปลี่ยนลิงก์ Google Apps Script (/exec) ตรง data-base-src="..." จุดเดียว -->
   <!-- ===================================================================== -->
   <div class="app-shell">
     <iframe
       id="appFrame"
       title="Anesth 5th Web App"
-      src="https://script.google.com/macros/s/AKfycbxC9KnALWEB1Rj3JRpD4TWdxZ6rQkFtbY9pQykvU_rrVJFHRG8kfs5FYdyRZXWTEhHY/exec"
+      data-base-src="https://script.google.com/macros/s/AKfycbxC9KnALWEB1Rj3JRpD4TWdxZ6rQkFtbY9pQykvU_rrVJFHRG8kfs5FYdyRZXWTEhHY/exec"
       allow="clipboard-read; clipboard-write; camera; fullscreen"
       referrerpolicy="no-referrer-when-downgrade"
     ></iframe>
@@ -284,7 +284,7 @@
         .catch((err) => console.warn('Service Worker registration failed:', err));
     }
 
-    // 2. จัดการหน้าจอโหลด (Splash Screen) ของ iframe
+    // 2. จัดการหน้าจอโหลด (Splash Screen) และส่งต่อ query parameter ไปยัง iframe
     const appFrame = document.getElementById('appFrame');
     const splashScreen = document.getElementById('splashScreen');
     const splashStatus = document.getElementById('splashStatus');
@@ -292,12 +292,21 @@
     const retryBtn = document.getElementById('retryBtn');
     let frameLoaded = false;
 
+    const baseGasUrl = appFrame.dataset.baseSrc;
+    const targetUrl = new URL(baseGasUrl);
+    const currentParams = new URLSearchParams(window.location.search);
+    currentParams.forEach((value, key) => {
+      targetUrl.searchParams.set(key, value);
+    });
+    const finalGasUrl = targetUrl.toString();
+
     function hideSplash() {
       frameLoaded = true;
       splashScreen.classList.add('hidden');
     }
 
     appFrame.addEventListener('load', hideSplash);
+    appFrame.src = finalGasUrl;
 
     // หากโหลดเกิน 12 วินาที (เช่น เน็ตช้า) ให้แสดงปุ่มลองโหลดใหม่
     const slowLoadTimer = setTimeout(() => {
@@ -311,8 +320,7 @@
       splashStatus.textContent = 'กำลังเชื่อมต่อใหม่...';
       retryBtn.style.display = 'none';
       splashSpinner.style.display = 'block';
-      const currentSrc = appFrame.getAttribute('src');
-      appFrame.setAttribute('src', currentSrc);
+      appFrame.src = finalGasUrl;
     });
 
     // 3. ตรวจจับสถานะอินเทอร์เน็ต (Offline / Online)
