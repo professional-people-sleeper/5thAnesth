@@ -18,10 +18,12 @@
     :root {
       --primary: #0d6efd;
       --primary-dark: #0b5ed7;
+      --primary-soft: #eff6ff;
       --bg: #f4f7fb;
       --surface: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
+      --border: rgba(15, 23, 42, 0.08);
     }
 
     * {
@@ -60,7 +62,7 @@
       background-color: var(--bg);
     }
 
-    /* หน้าจอโหลดระหว่างรอ Google Apps Script เริ่มทำงาน (กันจอขาว/เทาว่างๆ) */
+    /* หน้าจอโหลดระหว่างรอ Google Apps Script เริ่มทำงาน */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -82,10 +84,10 @@
     }
 
     .splash-icon {
-      width: 68px;
-      height: 68px;
-      border-radius: 18px;
-      box-shadow: 0 10px 26px rgba(13, 110, 253, 0.18);
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      box-shadow: 0 12px 28px rgba(13, 110, 253, 0.2);
       object-fit: cover;
       background: var(--surface);
     }
@@ -155,84 +157,173 @@
       white-space: nowrap;
     }
 
-    /* แถบแนะนำการติดตั้งแบบการ์ดลอย (Floating Card) */
+    /* ===================================================================== */
+    /* การ์ดแนะนำการติดตั้ง PWA ดีไซน์ใหม่ (App-Store Style Floating Card)   */
+    /* ===================================================================== */
     #installBanner {
       display: none;
       position: fixed;
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      left: 14px;
-      right: 14px;
-      max-width: 480px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 12px;
+      right: 12px;
+      max-width: 440px;
       margin: 0 auto;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       color: var(--text);
-      text-align: left;
-      padding: 14px 16px;
+      padding: 14px;
       z-index: 9999;
-      border-radius: 16px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      animation: slideUp 0.28s ease-out;
+      border-radius: 22px;
+      box-shadow:
+        0 18px 42px rgba(15, 23, 42, 0.16),
+        0 4px 12px rgba(13, 110, 253, 0.10);
+      border: 1px solid rgba(13, 110, 253, 0.14);
+      animation: slideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @keyframes slideUp {
-      from { transform: translateY(18px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+      from { transform: translateY(24px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
     }
 
-    .banner-content {
+    .install-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
     }
 
-    .banner-text {
-      font-size: 13px;
-      line-height: 1.45;
-      color: #475569;
+    .install-app-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.18);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      background: var(--primary-soft);
     }
 
-    .banner-text b {
-      color: var(--primary);
+    .install-meta {
+      flex: 1;
+      min-width: 0;
     }
 
-    .btn-group {
+    .install-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
       display: flex;
-      gap: 6px;
       align-items: center;
+      gap: 6px;
+    }
+
+    .install-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .install-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .install-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .btn-install {
-      background: var(--primary);
+      background: linear-gradient(135deg, #2563eb 0%, #0d6efd 100%);
       color: #ffffff;
       border: none;
-      padding: 8px 14px;
-      border-radius: 10px;
+      padding: 9px 16px;
+      border-radius: 999px;
       cursor: pointer;
+      font-family: inherit;
       font-weight: 600;
       font-size: 13px;
       white-space: nowrap;
-      transition: background 0.2s;
+      box-shadow: 0 4px 12px rgba(13, 110, 253, 0.28);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
     }
 
     .btn-install:active {
-      background: var(--primary-dark);
+      transform: scale(0.96);
+      box-shadow: 0 2px 6px rgba(13, 110, 253, 0.22);
     }
 
     .btn-close {
-      background: transparent;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: #f1f5f9;
       border: none;
-      color: #94a3b8;
-      font-size: 20px;
+      color: #64748b;
+      font-size: 17px;
       cursor: pointer;
-      padding: 2px 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       line-height: 1;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-close:hover {
-      color: #475569;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    /* แถบวิธีติดตั้งทีละขั้น (แสดงเฉพาะ iOS Safari / LINE In-App Browser) */
+    .install-guide {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .install-guide.visible {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .guide-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      font-weight: 600;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .guide-chip svg {
+      color: var(--primary);
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -261,17 +352,23 @@
     ></iframe>
   </div>
 
-  <!-- แถบแนะนำการติดตั้ง / แจ้งเตือนเปิดผ่านเบราว์เซอร์หลัก -->
+  <!-- การ์ดแนะนำการติดตั้ง PWA ดีไซน์ใหม่ -->
   <div id="installBanner" role="region" aria-label="คำแนะนำการติดตั้งแอป">
-    <div class="banner-content">
-      <div class="banner-text" id="installText">
-        <b>ติดตั้งแอป Anesth 5th</b> เพื่อการใช้งานที่รวดเร็วและเต็มจอ
+    <div class="install-row">
+      <img src="icon-192.png" alt="Anesth 5th" class="install-app-icon" onerror="this.style.display='none'">
+      <div class="install-meta">
+        <p class="install-title">
+          Anesth 5th
+          <span class="install-badge" id="installBadge">APP</span>
+        </p>
+        <p class="install-sub" id="installSub">เพิ่มลงหน้าจอโฮม เพื่อเปิดใช้งานเต็มจอและเข้าได้เร็วขึ้นค่ะ</p>
       </div>
-      <div class="btn-group">
-        <button id="installBtn" class="btn-install" type="button">ติดตั้ง</button>
+      <div class="install-actions">
+        <button id="installBtn" class="btn-install" type="button" style="display:none;">ติดตั้ง</button>
         <button id="closeBtn" class="btn-close" type="button" title="ปิด" aria-label="ปิด">&times;</button>
       </div>
     </div>
+    <div id="installGuide" class="install-guide"></div>
   </div>
 
   <script>
@@ -358,29 +455,28 @@
     window.addEventListener('offline', updateOnlineStatus);
     updateOnlineStatus();
 
-    // 4. จัดการแถบแนะนำการติดตั้ง PWA (แสดงเฉพาะแอปหลัก Anesth 5th)
+    // 4. จัดการการ์ดแนะนำการติดตั้ง PWA (แสดงเฉพาะแอปหลัก Anesth 5th และจำการปิดเฉพาะรอบการเปิดนี้)
     const installBanner = document.getElementById('installBanner');
     const installBtn = document.getElementById('installBtn');
     const closeBtn = document.getElementById('closeBtn');
-    const installText = document.getElementById('installText');
+    const installSub = document.getElementById('installSub');
+    const installBadge = document.getElementById('installBadge');
+    const installGuide = document.getElementById('installGuide');
 
-    const DISMISS_KEY = 'anesth5th_install_dismissed_at';
-    const DISMISS_DAYS = 7;
+    const SESSION_DISMISS_KEY = 'anesth5th_install_dismissed_session';
     let deferredPrompt = null;
 
-    function isDismissedRecently() {
+    function isDismissedThisSession() {
       try {
-        const ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
-        if (!ts) return false;
-        return (Date.now() - ts) < DISMISS_DAYS * 24 * 60 * 60 * 1000;
+        return sessionStorage.getItem(SESSION_DISMISS_KEY) === '1';
       } catch (e) {
         return false;
       }
     }
 
-    function markDismissed() {
+    function markDismissedThisSession() {
       try {
-        localStorage.setItem(DISMISS_KEY, String(Date.now()));
+        sessionStorage.setItem(SESSION_DISMISS_KEY, '1');
       } catch (e) {}
     }
 
@@ -390,33 +486,54 @@
     const isStandalone = ('standalone' in window.navigator && window.navigator.standalone)
       || window.matchMedia('(display-mode: standalone)').matches;
 
-    if (activeRoute.showInstallBanner && !isStandalone && !isDismissedRecently()) {
+    function showBanner() {
+      if (!activeRoute.showInstallBanner || isStandalone || isDismissedThisSession()) return;
+      installBanner.style.display = 'block';
+    }
+
+    if (activeRoute.showInstallBanner && !isStandalone && !isDismissedThisSession()) {
       if (isInAppBrowser) {
-        // กรณี นสพ. กดลิงก์จากในแชท LINE หรือ Facebook
-        installBanner.style.display = 'block';
-        installText.innerHTML = '<b>แนะนำ:</b> กดปุ่มมุมขวาเพื่อ <b>เปิดใน Safari / Chrome</b> จะใช้งานได้ลื่นและติดตั้งลงหน้าจอโฮมได้ค่ะ';
-        installBtn.style.display = 'none';
+        installBadge.textContent = 'แนะนำ';
+        installSub.textContent = 'เปิดผ่าน Safari หรือ Chrome เพื่อใช้งานได้ลื่นและติดตั้งเป็นแอปค่ะ';
+        installGuide.innerHTML =
+          '<span>กด</span>' +
+          '<span class="guide-chip">⋮ / ⋯ มุมขวา</span>' +
+          '<span>แล้วเลือก</span>' +
+          '<span class="guide-chip">เปิดใน Safari / Chrome</span>';
+        installGuide.classList.add('visible');
+        showBanner();
       } else if (isIos) {
-        installBanner.style.display = 'block';
-        installText.innerHTML = "<b>วิธีติดตั้งบน iOS:</b> กดปุ่ม Share (แชร์) ด้านล่าง แล้วเลือก <b>'เพิ่มไปยังหน้าจอโฮม'</b>";
-        installBtn.style.display = 'none';
+        installBadge.textContent = 'iOS';
+        installSub.textContent = 'ติดตั้งลงหน้าจอโฮม เปิดใช้งานเต็มจอได้ทันทีค่ะ';
+        installGuide.innerHTML =
+          '<span>แตะ</span>' +
+          '<span class="guide-chip">' +
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>' +
+          'แชร์</span>' +
+          '<span>→</span>' +
+          '<span class="guide-chip">+ เพิ่มไปยังหน้าจอโฮม</span>';
+        installGuide.classList.add('visible');
+        showBanner();
       }
     }
 
-    // Android / Chrome Desktop
+    // Android / Chrome Desktop (ปุ่มติดตั้งอัตโนมัติ)
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      if (activeRoute.showInstallBanner && !isStandalone && !isDismissedRecently()) {
+      if (activeRoute.showInstallBanner && !isStandalone && !isDismissedThisSession()) {
+        installBadge.textContent = 'APP';
+        installSub.textContent = 'เพิ่มลงหน้าจอโฮม เพื่อเปิดเต็มจอและเข้าใช้งานได้เร็วขึ้นค่ะ';
+        installGuide.classList.remove('visible');
         installBtn.style.display = 'inline-block';
-        installBanner.style.display = 'block';
+        showBanner();
       }
     });
 
     window.addEventListener('appinstalled', () => {
       installBanner.style.display = 'none';
       deferredPrompt = null;
-      markDismissed();
+      markDismissedThisSession();
     });
 
     installBtn.addEventListener('click', async () => {
@@ -425,14 +542,14 @@
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
         installBanner.style.display = 'none';
-        markDismissed();
+        markDismissedThisSession();
       }
       deferredPrompt = null;
     });
 
     closeBtn.addEventListener('click', () => {
       installBanner.style.display = 'none';
-      markDismissed();
+      markDismissedThisSession();
     });
 
     window.addEventListener('beforeunload', () => clearTimeout(slowLoadTimer));
