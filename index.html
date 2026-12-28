@@ -96,6 +96,7 @@
       font-weight: 700;
       color: var(--text);
       letter-spacing: -0.01em;
+      text-align: center;
     }
 
     .splash-sub {
@@ -244,21 +245,17 @@
 
   <!-- หน้าจอโหลดระหว่างรอระบบเชื่อมต่อ -->
   <div id="splashScreen" aria-label="กำลังโหลดแอปพลิเคชัน">
-    <img src="icon-192.png" alt="Anesth 5th" class="splash-icon" onerror="this.style.display='none'">
-    <h1 class="splash-title">Anesth 5th</h1>
+    <img src="icon-192.png" alt="Anesth 5th" class="splash-icon" id="splashIcon" onerror="this.style.display='none'">
+    <h1 class="splash-title" id="splashTitle">Anesth 5th</h1>
     <p class="splash-sub" id="splashStatus">กำลังเชื่อมต่อระบบ...</p>
     <div class="spinner" id="splashSpinner"></div>
     <button id="retryBtn" type="button">ลองโหลดใหม่</button>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- เปลี่ยนลิงก์ Google Apps Script (/exec) ตรง data-base-src="..." จุดเดียว -->
-  <!-- ===================================================================== -->
   <div class="app-shell">
     <iframe
       id="appFrame"
       title="Anesth 5th Web App"
-      data-base-src="https://script.google.com/macros/s/AKfycbxC9KnALWEB1Rj3JRpD4TWdxZ6rQkFtbY9pQykvU_rrVJFHRG8kfs5FYdyRZXWTEhHY/exec"
       allow="clipboard-read; clipboard-write; camera; fullscreen"
       referrerpolicy="no-referrer-when-downgrade"
     ></iframe>
@@ -278,6 +275,26 @@
   </div>
 
   <script>
+    // =====================================================================
+    // เพิ่ม/แก้ไขลิงก์ Google Apps Script (/exec) ได้ใน APP_ROUTES ด้านล่างนี้จุดเดียว
+    // ตัวอย่างการใช้งาน:
+    //   หน้าหลัก Anesth 5th      -> https://professional-people-sleeper.github.io/5th/
+    //   หน้า Dashboard           -> https://professional-people-sleeper.github.io/5th/?page=dashboard
+    //   ตารางงานใน/นอกเวลาราชการ -> https://professional-people-sleeper.github.io/5th/?app=schedule
+    // =====================================================================
+    const APP_ROUTES = {
+      default: {
+        title: 'Anesth 5th',
+        url: 'https://script.google.com/macros/s/AKfycbxC9KnALWEB1Rj3JRpD4TWdxZ6rQkFtbY9pQykvU_rrVJFHRG8kfs5FYdyRZXWTEhHY/exec',
+        showInstallBanner: true
+      },
+      schedule: {
+        title: 'ตารางงานใน/นอกเวลาราชการ',
+        url: 'https://script.google.com/macros/s/AKfycbz_vINxxbZO7U0OJEOYS45OnAFmCG2CFGFqi4xZnr14PEQRh7Q3Z9TVS78bSvV82sZS/exec',
+        showInstallBanner: false
+      }
+    };
+
     // 1. ลงทะเบียน Service Worker
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js')
@@ -287,16 +304,25 @@
     // 2. จัดการหน้าจอโหลด (Splash Screen) และส่งต่อ query parameter ไปยัง iframe
     const appFrame = document.getElementById('appFrame');
     const splashScreen = document.getElementById('splashScreen');
+    const splashTitle = document.getElementById('splashTitle');
     const splashStatus = document.getElementById('splashStatus');
     const splashSpinner = document.getElementById('splashSpinner');
     const retryBtn = document.getElementById('retryBtn');
     let frameLoaded = false;
 
-    const baseGasUrl = appFrame.dataset.baseSrc;
-    const targetUrl = new URL(baseGasUrl);
     const currentParams = new URLSearchParams(window.location.search);
+    const requestedApp = (currentParams.get('app') || 'default').toLowerCase();
+    const activeRoute = APP_ROUTES[requestedApp] || APP_ROUTES.default;
+
+    document.title = activeRoute.title;
+    splashTitle.textContent = activeRoute.title;
+    appFrame.title = activeRoute.title;
+
+    const targetUrl = new URL(activeRoute.url);
     currentParams.forEach((value, key) => {
-      targetUrl.searchParams.set(key, value);
+      if (key !== 'app') {
+        targetUrl.searchParams.set(key, value);
+      }
     });
     const finalGasUrl = targetUrl.toString();
 
@@ -332,7 +358,7 @@
     window.addEventListener('offline', updateOnlineStatus);
     updateOnlineStatus();
 
-    // 4. จัดการแถบแนะนำการติดตั้ง PWA (จำค่าเมื่อกดปิด + รองรับกรณีเปิดผ่าน LINE)
+    // 4. จัดการแถบแนะนำการติดตั้ง PWA (แสดงเฉพาะแอปหลัก Anesth 5th)
     const installBanner = document.getElementById('installBanner');
     const installBtn = document.getElementById('installBtn');
     const closeBtn = document.getElementById('closeBtn');
@@ -364,7 +390,7 @@
     const isStandalone = ('standalone' in window.navigator && window.navigator.standalone)
       || window.matchMedia('(display-mode: standalone)').matches;
 
-    if (!isStandalone && !isDismissedRecently()) {
+    if (activeRoute.showInstallBanner && !isStandalone && !isDismissedRecently()) {
       if (isInAppBrowser) {
         // กรณี นสพ. กดลิงก์จากในแชท LINE หรือ Facebook
         installBanner.style.display = 'block';
@@ -381,7 +407,7 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      if (!isStandalone && !isDismissedRecently()) {
+      if (activeRoute.showInstallBanner && !isStandalone && !isDismissedRecently()) {
         installBtn.style.display = 'inline-block';
         installBanner.style.display = 'block';
       }
